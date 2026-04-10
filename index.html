@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERNETIC PANEL v3.7 - RESPONSIVE</title>
+    <style>
+        :root { 
+            --primary-color: #00ffcc; 
+            --bg-color: #050505; 
+            --box-bg: #111; 
+            --text-color: #00ffcc; 
+            --error-color: #ff4444; 
+            --success-color: #33ff33; 
+            --font-family: 'Courier New', monospace; 
+        }
+
+        body { 
+            background: var(--bg-color); 
+            color: var(--text-color); 
+            font-family: var(--font-family); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 10px; /* Thêm padding để không dính sát mép điện thoại */
+            box-sizing: border-box;
+        }
+        
+        /* HIỆU ỨNG CHUYỂN CẢNH */
+        .box { 
+            background: var(--box-bg); 
+            padding: 20px; /* Giảm padding một chút cho mobile */
+            border: 1px solid var(--primary-color); 
+            border-radius: 10px; 
+            text-align: center; 
+            box-shadow: 0 0 20px rgba(0,255,204,0.2); 
+            width: 100%; 
+            max-width: 450px; /* Chiều rộng tối đa cho màn hình Login/Reg */
+            display: none; 
+            opacity: 0; 
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-sizing: border-box;
+        }
+        .box.active { display: block; opacity: 1; transform: translateY(0); }
+        
+        /* Admin Screen Responsive */
+        #adminScreen { 
+            max-width: 850px; 
+            width: 100%;
+            max-height: 95vh; 
+            overflow-y: auto; 
+        }
+        
+        h2 { margin-top: 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px var(--primary-color); font-size: 1.5em; }
+        
+        input { 
+            width: 100%; padding: 12px; margin: 10px 0; background: #000; 
+            border: 1px solid var(--primary-color); color: var(--primary-color); 
+            font-family: var(--font-family); text-align: center; outline: none; 
+            box-sizing: border-box; transition: 0.2s; font-size: 16px; /* 16px để mobile không bị tự động zoom input */
+        }
+        input:focus { box-shadow: 0 0 10px var(--primary-color); border-color: #fff; }
+
+        button { 
+            width: 100%; padding: 12px; margin-top: 10px; background: var(--primary-color); 
+            color: #000; border: none; font-weight: bold; cursor: pointer; 
+            text-transform: uppercase; transition: 0.2s; font-family: var(--font-family);
+        }
+        button:hover { box-shadow: 0 0 15px var(--primary-color); opacity: 0.8; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+        /* THANH BẢO TRÌ */
+        .maintenance-top {
+            background: rgba(255, 68, 68, 0.05);
+            border: 1px dashed #ff4444;
+            padding: 8px 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            text-align: left;
+        }
+        .clear-options { display: none; gap: 8px; margin-top: 10px; animation: slideDown 0.2s ease-out; }
+        .clear-options.active { display: flex; flex-wrap: wrap; }
+        .btn-clear-mini {
+            background: transparent; border: 1px solid #ff4444; color: #ff4444;
+            padding: 6px 10px; cursor: pointer; font-family: var(--font-family); transition: 0.2s; flex: 1; min-width: 120px;
+        }
+        .btn-clear-mini:hover { background: #ff4444; color: #000; }
+
+        /* HEADER & CỘT DỮ LIỆU */
+        .profile-header { 
+            background: #1a1a1a; padding: 15px; border-radius: 5px; margin-bottom: 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-left: 4px solid var(--primary-color); flex-wrap: wrap; gap: 10px;
+        }
+        .sync-btn { width: auto; margin: 0; padding: 5px 15px; font-size: 0.7em; background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); }
+
+        /* PHẦN QUAN TRỌNG: RESPONSIVE GRID */
+        .profile-container { 
+            display: grid; 
+            grid-template-columns: 1fr; /* 1 cột cho mobile */
+            gap: 15px; 
+            margin-top: 20px; 
+            text-align: left; 
+        }
+
+        /* Khi màn hình lớn hơn 768px (Máy tính/Tablet ngang) */
+        @media (min-width: 768px) {
+            .profile-container { grid-template-columns: 1fr 1fr 1fr; } /* 3 cột cho PC */
+            .box { padding: 30px; }
+        }
+
+        .code-section { border: 1px solid #333; padding: 10px; border-radius: 5px; background: #0a0a0a; position: relative; }
+        .code-section h4 { margin: 0 0 10px 0; font-size: 0.8em; color: #fff; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase; }
+        .code-list { font-size: 0.85em; color: var(--primary-color); height: 250px; overflow-y: auto; }
+        .code-item { padding: 5px 0; border-bottom: 1px dashed #222; animation: fadeInItem 0.4s ease; }
+
+        .live-indicator { width: 8px; height: 8px; background: var(--success-color); border-radius: 50%; display: inline-block; margin-right: 5px; animation: blink 1s infinite; }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInItem { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: translateX(0); } }
+
+        .status-msg { margin-top: 15px; font-size: 0.9em; font-weight: bold; min-height: 20px; }
+        .status-msg.error { color: var(--error-color); }
+        .status-msg.success { color: var(--success-color); }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-color); }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen" class="box active">
+        <h2>LOGIN SYSTEM</h2>
+        <input type="text" id="userLogin" placeholder="USERNAME" autocomplete="off">
+        <input type="password" id="passLogin" placeholder="PASSWORD">
+        <button id="btnLogin" onclick="handleLogin()">ACCESS SYSTEM</button>
+        <p onclick="showScreen('registerScreen')" style="cursor:pointer; font-size:0.8em; margin-top:15px; text-decoration: underline;">Chưa có tài khoản? Đăng ký</p>
+        <p id="loginStatus" class="status-msg"></p>
+    </div>
+
+    <div id="registerScreen" class="box">
+        <h2>REGISTER</h2>
+        <input type="text" id="userReg" placeholder="NEW USERNAME">
+        <input type="password" id="passReg" placeholder="NEW PASSWORD">
+        <button id="btnReg" onclick="handleRegister()">CREATE ACCOUNT</button>
+        <p onclick="showScreen('loginScreen')" style="cursor:pointer; font-size:0.8em; margin-top:15px; text-decoration: underline;">Quay lại đăng nhập</p>
+        <p id="regStatus" class="status-msg"></p>
+    </div>
+
+    <div id="adminScreen" class="box">
+        <div class="maintenance-top">
+            <div style="color: #ff4444; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between;" onclick="toggleClearMenu()">
+                <span>[!] HỆ THỐNG QUẢN TRỊ RỦI RO</span>
+                <span>▼</span>
+            </div>
+            <div id="clearMenu" class="clear-options">
+                <button class="btn-clear-mini" onclick="confirmClear('all')">XÓA TẤT CẢ</button>
+                <button class="btn-clear-mini" onclick="confirmClear('used')">XÓA ĐÃ DÙNG</button>
+                <button class="btn-clear-mini" onclick="confirmClear('created')">XÓA ĐÃ TẠO</button>
+            </div>
+        </div>
+
+        <h2>USER PROFILE</h2>
+        <div class="profile-header">
+            <div>
+                <p style="margin:0"><span class="live-indicator"></span>Tài khoản: <span id="userNameDisp" style="color:var(--primary-color); font-weight:bold;"></span></p>
+                <small style="font-size: 0.6em; opacity: 0.6;">AUTO-SYNC: 3s</small>
+            </div>
+            <button class="sync-btn" id="btnSync" onclick="manualRefresh()">FORCE SYNC (F5)</button>
+        </div>
+
+        <div style="border: 1px solid var(--primary-color); padding: 15px; border-radius: 5px; background: rgba(0, 255, 204, 0.02);">
+            <h3 style="font-size: 0.8em; margin: 0 0 10px 0; color: #fff;">TẠO MÃ VIP MỚI</h3>
+            <input type="text" id="vipCode" placeholder="NHẬP MÃ..." autocomplete="off">
+            <button id="btnAddCode" onclick="handleAddCode()">UPLOADING TO SERVER</button>
+        </div>
+
+        <div class="profile-container">
+            <div class="code-section">
+                <h4>MÃ ĐÃ TẠO</h4>
+                <div id="listCreated" class="code-list"></div>
+            </div>
+            <div class="code-section">
+                <h4>CHƯA SỬ DỤNG</h4>
+                <div id="listUnused" class="code-list"></div>
+            </div>
+            <div class="code-section">
+                <h4>ĐÃ SỬ DỤNG</h4>
+                <div id="listUsed" class="code-list"></div>
+            </div>
+        </div>
+
+        <button style="background:#ff4444; color:#fff; margin-top:25px;" onclick="location.reload()">LOGOUT SYSTEM</button>
+        <p id="adminStatus" class="status-msg"></p>
+    </div>
+
+    <script>
+        // LOGIC CODE GIỮ NGUYÊN 100%
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLOKIqW6uwx3434Nh65H2oclwyj94Zh7gf3vrGVb2nvxpy63YQgAfvRJLy3r7m04E/exec";
+        let currentLoggedUser = "";
+        let localData = { created: [], used: [], unused: [] };
+
+        setInterval(() => {
+            const isAdminActive = document.getElementById('adminScreen').classList.contains('active');
+            if (isAdminActive && currentLoggedUser !== "") {
+                refreshUserData(false); 
+            }
+        }, 3000);
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.box').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            target.classList.add('active');
+            const firstInput = target.querySelector('input');
+            if(firstInput) setTimeout(() => firstInput.focus(), 400);
+            if (screenId === 'adminScreen' && currentLoggedUser !== "") {
+                refreshUserData(true);
+            }
+        }
+
+        function renderAllLists() {
+            const render = (id, list) => {
+                const el = document.getElementById(id);
+                el.innerHTML = list.length ? list.map(c => `<div class="code-item">> ${c}</div>`).reverse().join('') : '<div style="opacity:0.2; padding:10px;">[TRỐNG]</div>';
+            };
+            render('listCreated', localData.created);
+            render('listUsed', localData.used);
+            render('listUnused', localData.unused);
+        }
+
+        async function refreshUserData(showLoading = false) {
+            if (!currentLoggedUser) return;
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getUserData&username=${currentLoggedUser}`);
+                const newData = await res.json();
+                if (JSON.stringify(localData) !== JSON.stringify(newData)) {
+                    localData = newData;
+                    renderAllLists();
+                }
+            } catch (e) { console.error("Lỗi sync:", e); }
+        }
+
+        async function manualRefresh() {
+            const btn = document.getElementById('btnSync');
+            btn.disabled = true;
+            btn.textContent = "SYNCING...";
+            await refreshUserData(true);
+            btn.disabled = false;
+            btn.textContent = "FORCE SYNC (F5)";
+        }
+
+        async function handleAddCode() {
+            const codeInput = document.getElementById('vipCode');
+            const code = codeInput.value.trim().toUpperCase();
+            const status = document.getElementById('adminStatus');
+            if(!code) return;
+            if(localData.unused.includes(code)) {
+                status.className = "status-msg error";
+                status.textContent = "LỖI: MÃ ĐANG CÓ HIỆU LỰC!";
+                return;
+            }
+            status.className = "status-msg";
+            status.textContent = "ĐANG PHÂN TÍCH...";
+            try {
+                const checkRes = await fetch(`${SCRIPT_URL}?action=checkExist&code=${code}`);
+                const checkData = await checkRes.json();
+                if(checkData.exists && checkData.status === "unused") {
+                    status.className = "status-msg error";
+                    status.textContent = "LỖI: MÃ TỒN TẠI TRÊN DATABASE!";
+                } else {
+                    localData.created.push(code);
+                    localData.unused.push(code);
+                    renderAllLists();
+                    status.className = "status-msg success";
+                    status.textContent = "MÃ KHẢ DỤNG. ĐANG LƯU...";
+                    const saveRes = await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        body: JSON.stringify({ action: "add", code: code, username: currentLoggedUser }),
+                        headers: { "Content-Type": "text/plain" }
+                    });
+                    if(await saveRes.text() === "success") {
+                        status.textContent = "✓ TẠO MÃ THÀNH CÔNG!";
+                        codeInput.value = "";
+                        setTimeout(() => status.textContent = "", 2000);
+                    }
+                }
+            } catch (e) { status.textContent = "LỖI KẾT NỐI SERVER!"; }
+        }
+
+        function toggleClearMenu() {
+            document.getElementById('clearMenu').classList.toggle('active');
+        }
+
+        async function confirmClear(type) {
+            if (!confirm("HÀNH ĐỘNG NÀY SẼ XÓA DỮ LIỆU VĨNH VIỄN. XÁC NHẬN?")) return;
+            const status = document.getElementById('adminStatus');
+            if (type === 'all') { localData.created = []; localData.used = []; localData.unused = []; }
+            else if (type === 'used') { localData.used = []; }
+            else if (type === 'created') { localData.created = []; }
+            renderAllLists();
+            toggleClearMenu();
+            status.className = "status-msg success";
+            status.textContent = "ĐANG LÀM SẠCH CLOUD...";
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "clearData", type: type, username: currentLoggedUser }),
+                    headers: { "Content-Type": "text/plain" }
+                });
+                status.textContent = "✓ DỮ LIỆU ĐÃ ĐƯỢC LÀM SẠCH!";
+                setTimeout(() => status.textContent = "", 2000);
+            } catch (e) { status.textContent = "LỖI KHI XÓA!"; refreshUserData(); }
+        }
+
+        async function handleLogin() {
+            const u = document.getElementById('userLogin').value.trim();
+            const p = document.getElementById('passLogin').value.trim();
+            const status = document.getElementById('loginStatus');
+            if(!u || !p) return;
+            status.textContent = "ĐANG XÁC THỰC...";
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "login", username: u, password: p }),
+                    headers: { "Content-Type": "text/plain" }
+                }).then(r => r.text());
+                if(res === "success") {
+                    currentLoggedUser = u;
+                    document.getElementById('userNameDisp').textContent = u;
+                    showScreen('adminScreen');
+                } else {
+                    status.className = "status-msg error";
+                    status.textContent = "SAI THÔNG TIN!";
+                }
+            } catch(e) { status.textContent = "LỖI SERVER!"; }
+        }
+
+        async function handleRegister() {
+            const u = document.getElementById('userReg').value.trim();
+            const p = document.getElementById('passReg').value.trim();
+            const status = document.getElementById('regStatus');
+            if(!u || !p) return;
+            status.textContent = "ĐANG KHỞI TẠO...";
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "register", username: u, password: p }),
+                    headers: { "Content-Type": "text/plain" }
+                }).then(r => r.text());
+                if(res === "success") { alert("ĐĂNG KÝ THÀNH CÔNG!"); showScreen('loginScreen'); }
+                else { status.className = "status-msg error"; status.textContent = "TÀI KHOẢN ĐÃ TỒN TẠI!"; }
+            } catch(e) { status.textContent = "LỖI HỆ THỐNG!"; }
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+                const activeBox = document.querySelector('.box.active');
+                const btn = activeBox.querySelector('button:not(.sync-btn):not(.btn-clear-mini)');
+                if(btn) btn.click();
+            }
+        });
+    </script>
+</body>
+</html>
